@@ -1,0 +1,52 @@
+server:
+  port: 8080
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: b2b-secure-api
+
+b2b:
+  jwt:
+    issuer: b2b-secure-api
+    ttl: 15m
+  crypto:
+    # Session AES keys live this long. Keep it <= the JWT TTL; the browser re-handshakes on KEY_REQUIRED.
+    session-key-ttl: 15m
+    # HKDF "info": a version label, so a future scheme change can never derive the same keys.
+    hkdf-info: b2b-response-v1
+    # Stand-ins for an HSM/KMS. In production, the signing key and the wrapping key live in KMS/HSM and
+    # never touch disk. For local dev they are generated here on first start (and .secrets/ is git-ignored).
+    signing-key-path: .secrets/signing-key.pem
+    signing-public-key-path: .secrets/signing-public-key.txt
+    wrapping-key-path: .secrets/wrapping-key.bin
+    generate-missing-keys: true
+  cors:
+    allowed-origins: http://localhost:5173
+  # DEMO ONLY. Passwords are BCrypt-hashed at start-up; replace with your identity provider.
+  demo-users:
+    - username: alice
+      password: alice-pass-1
+      roles: [MERCHANT]
+      merchant-id: M-100
+    - username: bob
+      password: bob-pass-1
+      roles: [MERCHANT]
+      merchant-id: M-200
+    - username: admin
+      password: admin-pass-1
+      roles: [ADMIN]
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+logging:
+  level:
+    # Never turn on request/response body logging: decrypted bodies would land in logs.
+    org.springframework.web: INFO

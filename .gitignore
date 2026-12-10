@@ -1,0 +1,6 @@
+target/
+.idea/
+*.iml
+.DS_Store
+# Dev keys generated on first start. Never commit private keys.
+.secrets/
